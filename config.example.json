@@ -1,0 +1,28 @@
+{
+  "ui_language": "ko-KR",
+  "ui_theme": "navy",
+  "esys_dir": "C:\\EC-Apps\\ESG\\E-Sys",
+  "esys_profiles": [
+    {
+      "name": "E-Sys 26.x",
+      "dir": "C:\\EC-Apps\\ESG\\E-Sys"
+    },
+    {
+      "name": "E-Sys 3.35.3",
+      "dir": "C:\\EC-Apps\\E-Sys-3.35.3"
+    }
+  ],
+  "psdzdata_dir": "",
+  "series": "G020",
+  "workspace": "",
+  "context": "G20_LCI_US_330ixDrive_89FF.xml",
+  "export_all_versions": false,
+  "try_untested_esys": false,
+  "cheat_sheets_dir": "",
+  "ista_db": "",
+  "bimmercode_backups_dir": "",
+  "ui_accent": "blue",
+  "auto_update_defs": false,
+  "close_on_launch": false,
+  "esys_memory_mb": 0
+}

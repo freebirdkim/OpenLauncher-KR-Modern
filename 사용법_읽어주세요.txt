@@ -1,0 +1,182 @@
+OpenLauncher 한글판 - 모던 에디션 v2 (시스템·새 설정 탭)  (v3.0.1.2 / 2026-12-23)
+==========================================================================
+
+이 폴더는 BMW E-Sys용 무료 오픈소스 도구 OpenLauncher(Open CAFD Map, shamair28/OpenCAFDMap)를
+한국어로 옮기고 다크 네이비 모던 UI와 편의 기능을 더한 비공식 한글판 "모던 에디션 v2"입니다.
+코드는 MIT 라이선스 그대로이며 LICENSE와 원작자 고지를 유지했습니다.
+BMW와는 관련이 없고, 코딩은 사용자 본인 책임입니다.
+
+■ 1. 준비물
+- Windows 10/11, E-Sys + psdzdata (E-Sys가 이미 쓰고 있는 것)
+- Python 3.10 이상 (python.org 설치본. tkinter가 함께 들어 있음)
+  * 이 모던 에디션의 OpenLauncher.bat은 Microsoft Store의 가짜 python(WindowsApps) 스텁을 건너뛰고
+    pyw/py -> 실제 Python 설치 폴더(%LOCALAPPDATA%\Programs\Python, C:\Python*) 순으로 찾습니다.
+  * Python이 없으면 안내가 뜹니다. python.org에서 설치하세요.
+  * E-Sys 26.x용 Nashorn이 lib\nashorn\에 미리 들어 있어서 따로 받을 필요가 없습니다.
+
+■ 2. 압축 풀기 / 실행
+- 새로 설치: 이 zip을 새 폴더(예: C:\OpenLauncher_KR_Modern_v2)에 풀고 OpenLauncher.bat을 더블클릭.
+- 기존 한글판(모던 에디션 v1 포함)이 이미 있다면:
+  (a) 새 폴더에 풀고, 기존 폴더의 config.json과 workspace 폴더를 그대로 쓰거나 복사해 옵니다.
+      (기존 config.json은 그대로 동작합니다. v2에 새로 생긴 항목(ui_accent, esys_memory_mb,
+      auto_update_defs, close_on_launch)은 없으면 기본값으로 자동 보완됩니다.)
+  (b) 또는 기존 설치 폴더에 그대로 덮어쓰기(workspace 폴더와 config.json은 건드리지 마세요).
+  * workspace 폴더(정의·DB·로그)는 그대로 쓰면 다시 만들 필요가 없습니다.
+- 바탕 화면 / 시작 메뉴 바로가기: 설정 맨 아래 "바로가기" 카드의 [바탕 화면 바로가기 만들기],
+  [시작 메뉴 바로가기 만들기] (둘 다 OpenLauncher.bat을 가리키는 .lnk를 만듭니다).
+
+■ 3. 홈 화면 (v1 모던 에디션과 동일)
+- 왼쪽 슬림 아이콘 사이드바: 홈 / 설정 / 시스템(모니터 아이콘, v2 신규) / 활동, 맨 아래 ◐ 테마 + 버전.
+- 오른쪽 위 아이콘 바: ⇩ 업데이트 확인 / ↻ 새로 고침 / ▦ 워크스페이스 폴더 열기 / ? 도움말(이 사용법 파일).
+  * "↻ 새로 고침"은 홈·설정 상태와 함께 시스템 화면의 PC 정보도 다시 읽습니다.
+- 맨 위 E-Sys 버전 배너:
+  * 지금 선택된 E-Sys 버전을 크게 표시하고, 오른쪽에 파란 [▶ 실행] 버튼.
+  * 그 아래 드롭다운으로 E-Sys 버전을 한 번에 전환(예: E-Sys 26.x <-> E-Sys 3.35.3).
+  * [+ E-Sys 추가]로 E-Sys 폴더를 고르면 버전을 자동 감지해 이름으로 등록하고 바로 전환합니다.
+- "시작 옵션" 카드의 파란 토글 스위치 5개:
+  1) 이름 표시          : Name Injection (CAF/FDL 트리와 차량 프로파일에 이름·값 라벨 표시)
+  2) 열 때 이름 생성     : Build labels on demand (새 CAFD 버전을 백그라운드에서 라벨링)
+  3) 추가 유틸리티       : Additional Utilities (NCD 비교, 치트시트, FA 도우미, DTC)
+  4) FA / SVT 자동 백업  : FA / SVT auto-backup
+  5) 클린 부팅           : Clean boot (E-Sys.bat을 그대로 실행, 문제 해결용)
+  * 클린 부팅을 켜면 나머지 4개 토글은 회색으로 잠깁니다. "이름 표시"를 끄면 "열 때 이름 생성"도 잠깁니다.
+  * 오른쪽 [모든 기능 켜기]로 한 번에 되돌릴 수 있습니다.
+- 3x2 상태 카드:
+  - 위 줄: PSDZDATA / E-Sys 이름 / 백업 편집기
+  - 아래 줄: BimmerCode([백업 편집기 열기] 버튼) / 정의(정의 버전 + 업데이트 확인 + 정의 생성·이름 적용·기여 점검) /
+    런처 업데이트(한글판 자동 덮어쓰기 차단 유지)
+
+■ 4. 시스템 화면 (v2 신규 - 왼쪽 사이드바 "시스템" / 🖥)
+이 PC의 하드웨어와 E-Sys 메모리(-Xmx), 차량 ENET 연결을 한 화면에서 봅니다.
+Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 읽고, 화면을 열 때/새로 고침할 때
+백그라운드 스레드에서 조회하므로 창이 멈추지 않습니다.
+- WINDOWS 배너: OS 이름(예: Windows 11 Pro x64), 빌드 번호와 PC 이름, "확인 시각 HH:MM",
+  오른쪽 [↻ 새로 고침] 링크.
+- 상태 카드 3개 (한 줄):
+  1) CPU: 프로세서 이름, 코어 수 · 스레드 수 (메인보드 정보가 있으면 함께 표시).
+  2) 메모리: 사용 중인 용량 / 전체 용량(GB), 사용률 %, 파란 게이지 바.
+  3) 차량 연결 (ENET): 169.254.x.x 링크-로컬(APIPA) IP가 잡히면 주황 점 + IP + 어댑터 이름과
+     "케이블 연결됨"을 표시합니다. 없으면 회색 점 + "연결 안 됨".
+     * E-Sys용 ENET 케이블(USB 이더넷)은 DHCP 서버가 없어 Windows가 169.254.x.x 주소를 붙입니다.
+       이 주소를 차량 연결로 자동 판별합니다.
+- STORAGE (저장 장치): 드라이브별 모델명, 종류(NVMe SSD / SSD / HDD / USB 드라이브), 전체 용량, 정상 상태,
+  볼륨(C:/D:/E: 등)별 이름·여유 공간·전체·사용률 %와 파란 게이지 바.
+  * Windows: Get-PhysicalDisk / Get-Partition / Get-Volume으로 모델·종류·Healthy 상태까지 조회하고,
+    그 cmdlet이 없는 환경에서는 드라이브별 용량(shutil.disk_usage)으로 자동 대체합니다.
+- NETWORK (네트워크): 연결된 어댑터 표 - 어댑터 / MAC / IP / 게이트웨이 / 상태.
+  * IP가 169.254.x.x이면 상태 "차량 연결"(주황), 일반 IP이면 "인터넷"(초록).
+  * 연결되지 않은 어댑터(루프백 등)는 숨김.
+- E-SYS MEMORY (E-Sys 메모리, -Xmx): E-Sys(Java)가 쓸 수 있는 최대 메모리를 조절합니다.
+  * 칩: [기본값] [1 GB] [2 GB] [3 GB] [4 GB] [직접 입력] + 입력칸 + [MB/GB] 선택 + 파란 [적용] 버튼.
+  * PC 전체 RAM 기준 "이 PC 권장: 4 GB"와 "최대 16 GB (이 PC 메모리의 절반)"를 표시하고,
+    바에 현재 설정과 권장 지점(초록 눈금)을 보여 줍니다.
+    (Windows 기본값과 다른 값을 쓰려면 256 MB 이상, 최대는 이 PC 메모리의 절반까지 받습니다.)
+  * "지금: E-Sys 기본값 (1 GB)" 또는 "지금: 4 GB (-Xmx4096m)", "E-Sys 지금: 실행 중/실행 중 아님" 표시.
+  * [적용]을 누르면 config.json의 "esys_memory_mb"에 저장되고, 다음 E-Sys 시작부터
+    실제 실행 명령에 -Xmx{MB}m 옵션이 붙습니다(기본값 0 = E-Sys 자체 설정 그대로).
+    기존 -Xmx 옵션은 중복하지 않고 이 값으로 바꿔 끼웁니다.
+
+■ 5. 설정 화면 (v2 새 디자인 - 왼쪽 사이드바 "설정")
+토글·드롭다운·폴더 선택을 바꾸면 즉시 config.json에 자동 저장됩니다. 고급 카드 오른쪽 위의
+초록 점 "● config.json에 자동 저장됨"이 항상 보이고, 저장할 때마다 시각(HH:MM:SS)이 붙습니다.
+별도의 [설정 저장] 버튼은 없습니다.
+1) E-SYS 카드 (두 열 배치):
+   - E-Sys 언어 (E-Sys 기본값 / English / Deutsch - OpenLauncher로 시작한 E-Sys에만 적용)
+   - 창 배율 (E-Sys 기본값 / 1 / 1.25 / 1.5 / 2 또는 직접 입력 - 고해상도 화면에서 창이 겹치면 1)
+   - E-Sys 폴더, psdzdata 폴더 (경로 입력칸 또는 [찾아보기])
+   - 메인 시리즈 (예: G030), 참조 차량
+   * 칸을 고치고 다른 곳을 누르거나 Enter를 누르면 그 자리에서 저장됩니다.
+2) 폴더 카드 4칸 (한 줄 4열): 워크스페이스 / BimmerCode 백업 / 치트시트 / ISTA DiagDocDb
+   - 설정됨: 초록 점 + 경로(초록 글씨) + [변경] 링크.
+   - 미설정: 회색 점 + "설정 안 됨"(ISTA는 "설정 안 됨: 포함된 옵션 제목 사용") + [선택] 링크.
+   - [변경]/[선택]을 누르면 폴더(ISTA는 .sqlite 파일) 선택 창이 열리고, 고르면 바로 저장됩니다.
+   - ISTA DiagDocDb에 잘못된 파일을 고르면 빨간 글씨로 이유를 보여 줍니다.
+3) 외관 (APPEARANCE) 카드:
+   - 포인트 컬러 스와치 12종: 블루(#3b82f6 기본), 오렌지, 레드, 골드, 시안, 에메랄드, 퍼플, 핑크,
+     차콜, 라이트 블루, 라이트 그린, 틸. 스와치를 클릭하면 곧바로 config.json("ui_accent")에 저장되고
+     "지금 다시 시작할까요?"를 묻습니다(예를 고르면 적용).
+   - UI 언어: 한국어(기본) / English / 简体中文 (바꾸면 재시작 안내).
+   - 테마: 다크 네이비(기본) / 다크 차콜(기존) / 라이트 (v1의 테마 선택 유지, 재시작 적용).
+     왼쪽 사이드바 맨 아래 ◐ 테마 버튼으로도 세 가지 테마를 돌려 가며 고를 수 있습니다.
+4) 차대 조회 (CHASSIS LOOKUP) 카드:
+   - 차대 코드(예: G30)를 고르면 바로 아래 상자에 E-Sys 연결 대상(예: S15A)과 메인 시리즈(예: G030)를
+     즉시 보여 줍니다. (기본값은 현재 메인 시리즈에 맞는 섀시를 먼저 고릅니다 - G030이면 G30.)
+5) 고급 (ADVANCED) 카드 - 둥근 토글 스위치 4개 + 자동 저장 표시:
+   - 모든 CAFD 버전 내보내기 (export_all_versions, 기본 꺼짐)
+   - 그대로 시도 (미검증 E-Sys) (try_untested_esys, 기본 꺼짐)
+   - 자동 업데이트 (정의·이름 데이터만) (auto_update_defs, 기본 꺼짐)
+     * 켜면 시작 시 정의 업데이트가 있으면 정의/이름 데이터만 자동으로 갱신합니다.
+       런처(한글판 코드) 자체는 절대 자동으로 덮어쓰지 않습니다(한글판 차단 유지).
+   - E-Sys 실행 시 런처 자동 닫기 (close_on_launch, 기본 꺼짐)
+     * 켜면 [▶ 실행]으로 E-Sys가 정상 시작된 뒤 OpenLauncher 창이 자동으로 닫힙니다.
+       시작이 실패하면 창은 그대로 남아 오류를 보여 줍니다.
+6) 바로가기 (SHORTCUTS) 카드 (맨 아래): [바탕 화면 바로가기 만들기] / [시작 메뉴 바로가기 만들기].
+- 자동 저장되는 config.json 항목(기존 항목 100% 호환 + v2 신규):
+  ui_accent("blue"), esys_memory_mb(0), auto_update_defs(false), close_on_launch(false).
+
+■ 6. E-Sys 26.x (Java 17) 와 3.35.3 (Java 8) — 멀티 버전 전환 (v1과 동일)
+- E-Sys 26.x(Java 17) 지원은 기본으로 켜져 있습니다.
+- 두 버전을 같은 PC에 두고 쓸 때: 홈 배너의 드롭다운에서 고르면 config.json의 esys_dir가 바뀝니다.
+  또는 [+ E-Sys 추가]로 폴더를 등록하세요. 등록된 목록은 config.json의 "esys_profiles"에 저장됩니다:
+    "esys_profiles": [{"name": "E-Sys 26.x", "dir": "C:\\EC-Apps\\ESG\\E-Sys"},
+                      {"name": "E-Sys 3.35.3", "dir": "C:\\EC-Apps\\E-Sys-3.35.3"}]
+  * 예전 config.json(esys_dir만 있는 파일)도 그대로 동작합니다. 처음 불러올 때 esys_dir이 목록에 자동으로
+    추가되고, 저장할 때 esys_profiles까지 함께 저장됩니다.
+- E-Sys 26.x (Java 17): lib\nashorn\의 OpenJDK Nashorn(약 2.4MB)을 미리 탑재해 첫 시작 때 내려받지
+  않습니다. 그 폴더를 지웠다면 workspace\lib\nashorn\로 자동 다운로드합니다(SHA-256 검증).
+- OpenLauncher로 시작한 E-Sys에만 이름 표시와 도구가 적용되고, E-Sys 폴더에는 아무것도 설치하지 않습니다.
+- E-Sys 3.35.3 참고: E-Sys 3.x는 왼쪽 탐색 바가 없어 OpenLauncher 도구 섹션이 보이지 않을 수 있습니다.
+  이름 표시와 FA/SVT 자동 백업은 동작합니다. 이 도구들은 E-Sys 25.x / 26.x에서 씁니다.
+
+■ 7. 사용 순서 (홈 화면)
+1) 맨 위 배너에서 E-Sys 버전을 고르고 [▶ 실행] 클릭. 시작 옵션은 파란 토글 스위치로 켜고 끕니다.
+2) E-Sys에서 연결(연결 대상은 설정의 차대 조회 참고) -> CAFD를 열면 이름과 값 라벨이 보입니다.
+   처음 여는 CAFD는 몇 초 안에 뒤에서 정의를 만들어 이름을 채웁니다.
+3) E-Sys 왼쪽 탐색 바 아래 OpenLauncher 섹션:
+   - NCD 비교: NCD 파일 두 개를 나란히 비교(읽기 전용, 차이만 보기, 차이 TSV 저장).
+   - 치트시트: E-Sys FDL 편집기 옆에 커뮤니티/로컬 치트시트. [이동]은 함수 선택, [적용]은 값 설정
+     (열린 NCD만 바뀜; 저장·코딩은 평소처럼 E-Sys에서).
+   - FA 도우미: FA(VO) 편집·검사, CAFD 확인(PsdZ), E-Sys FA에 적용 / FA 다른 이름으로 저장.
+   - DTC: 차량 고장 코드 읽기/지우기(고장 텍스트는 data\dtc\, ISTA 기반).
+4) BimmerCode 백업 편집기: 설정에서 "BimmerCode 백업" 카드를 지정한 뒤 홈 "BimmerCode" 카드의
+   [백업 편집기 열기]. 원본은 바꾸지 않고 out\ 폴더에 새 백업을 씁니다.
+5) 정의를 다시 손댔을 때는 "정의" 카드의 [이름 적용]. 전체 [정의 생성]은 보통 필요 없습니다(명령줄 검색 도구용).
+
+■ 8. 업데이트에 대해 (중요)
+- [업데이트 확인] -> [지금 업데이트]("정의" 카드): 이름/정의/데이터(names\, definitions\, data\)만 갱신합니다.
+  한글 코드와 모던 UI는 그대로이므로 안전하게 눌러도 됩니다.
+- 설정 > 고급의 "자동 업데이트 (정의·이름 데이터만)"를 켜면 이 갱신을 시작 시 자동으로 합니다(기본 꺼짐).
+- [런처 업데이트]("런처 업데이트" 카드)는 이 한글판에서 꺼 두었습니다. 공식 영문판으로 덮어써져
+  한글이 사라지는 것을 막기 위해서입니다. 자동 업데이트를 켜도 런처는 바뀌지 않습니다.
+  새 한글판이 나오면 새 zip을 받아 같은 폴더에 덮어쓰세요(workspace, config.json 유지).
+
+■ 9. 화면 번역 범위 / 바뀐 파일
+- OpenLauncher 창, BimmerCode 백업 편집기, E-Sys 안의 OpenLauncher 섹션(NCD 비교/치트시트/FA 도우미/DTC)의
+  제목·버튼·탭·툴팁·상태 메시지·다이얼로그·안내 문구를 한국어로 옮겼습니다. 모든 한글 텍스트는
+  맑은 고딕(Malgun Gothic)을 우선 사용합니다.
+- v2에서 추가/수정한 파일 (v1 모던 에디션 대비):
+  * ocm/system_info.py  - (신규) PC OS/CPU/메모리/저장 장치/네트워크 조회 + ENET 169.254.x.x 판별
+                          + E-Sys 메모리(-Xmx) 권장/최대/검증 도우미 (Windows PowerShell/CIM + Linux 폴백)
+  * openlauncher.py     - 시스템 탭(OS 배너·1x3 상태 카드·저장 장치·네트워크 표·E-Sys 메모리 설정기),
+                          설정 탭 전면 재디자인(E-SYS 카드·4칸 폴더 카드·포인트 컬러 스와치·차대 조회·
+                          고급 토글 4개·자동 저장), close_on_launch, auto_update_defs 연결
+  * ocm/ui_theme.py     - 포인트 컬러 12종(ACCENTS)과 accent 적용, GaugeBar(사용률 바), Swatch(컬러 칩),
+                          새 라벨/칩 스타일
+  * ocm/config.py       - ui_accent, esys_memory_mb, auto_update_defs, close_on_launch 기본값과 도우미
+  * ocm/esys.py         - esys_memory_mb > 0이면 실행 명령에 -Xmx{MB}m 적용(기존 -Xmx 교체), 기본 -Xmx 조회
+  * ocm/ui_language.py  - 시스템/설정 v2 새 문구 한국어 번역 추가
+  * tests/test_system_and_settings_v2.py - (신규) ENET 판별, 디스크/네트워크 파싱, -Xmx 검증·반영,
+                          close_on_launch, auto_update_defs, 컬러 팔레트, 자동 저장 테스트 33개
+  * config.example.json - v2 신규 항목 추가
+- v1 그대로 보존: OpenLauncher.bat(ASCII+CRLF, Store 스텁 회피), esys\*.js(한글화 4종 도구),
+  ocm/bc_gui.py, names\, definitions\(2026.12.22.1), data\, lib\nashorn\, LICENSE,
+  esys_profiles 멀티 버전, 홈 5개 토글 + 3x2 카드, 기존 config.json.
+- BMW 기술 식별자(CAFD, FDL, NCD, FA, VO, SVT, DTC, wert_xx, aktiv, nicht_aktiv, SA5AC 등)와
+  데이터 파일(names\, definitions\, data\), 파일 경로, 내부 키/로그는 원문 그대로 두었습니다.
+  활동(로그) 화면과 도구의 상세 출력 일부, 정의 주석("unverified" 표시 등)은 영어 원문이 섞여 있을 수 있습니다.
+- E-Sys 자체 메뉴/창은 E-Sys 영어/독일어 설정을 따릅니다(OpenLauncher가 E-Sys를 한국어로 바꾸지는 않습니다).
+
+■ 10. 출처 / 라이선스
+- 원본: https://github.com/shamair28/OpenCAFDMap  (기준 커밋 4a0948509656a55a07da98c8bb74d3dc81211f6f, 2026-12-22 main)
+- 코드: MIT (LICENSE 파일 그대로 유지). names\: CC0 (names\LICENSE). definitions\: 각 파일에 적힌 라이선스.
+- lib\nashorn\: OpenJDK Nashorn 15.7, ASM 7.3.1 및 각 라이선스 파일(LICENSES.md, LICENSE-nashorn.txt 등) 유지.
