@@ -1,5 +1,9 @@
 # OpenLauncher 한글판 — 모던 에디션 v2
 
+![Korea Edition](https://img.shields.io/badge/%F0%9F%87%B0%F0%9F%87%B7_Korea_Edition-%ED%95%9C%EA%B5%AD_%EC%82%AC%EC%9A%A9%EC%9E%90_%EC%A0%84%EC%9A%A9-0047A0)
+
+> 🇰🇷 **한국 사용자 전용 (Korea Edition · For Korean Users Only)** — 한국어 UI와 한국 사용 환경에 맞춘 OpenLauncher 비공식 한글판입니다.
+
 BMW E-Sys용 오픈소스 도구 **OpenLauncher (Open CAFD Map)**를 한국어로 옮기고, 다크 네이비 **모던 UI**와 편의 기능을 더한 **비공식 한글판**입니다. (기반: [shamair28/OpenCAFDMap](https://github.com/shamair28/OpenCAFDMap) main, 2026-12-22, 커밋 `4a0948509656a55a07da98c8bb74d3dc81211f6f` / OpenLauncher v3.0.1.2)
 
 ## 다운로드
