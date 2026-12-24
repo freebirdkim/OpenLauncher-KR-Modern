@@ -24,9 +24,10 @@ import ui_theme  # noqa: E402
 import updater  # noqa: E402
 
 # The Korean edition's translated E-Sys scripts and licence texts must survive the modern edition unchanged.
+# (v2.1: cheatsheet.js gained the cheat-key XML copy buttons; its lock is the v2.1 file, checked in test_v21_cheat_storage.)
 PRESERVED_SHA256 = {
     "esys/tools.js": "8c7bceea04d75df0acd150b179f0fd21811237482292b3214707d9d66a022eca",
-    "esys/cheatsheet.js": "2df8cb333c484f160985289d94513b5bd1b02269cf760719fee872fffd4e74ce",
+    "esys/cheatsheet.js": "0a3f0c9529ad28accdfbcb982960376bfb841585837f77f6f53decd082fe22ad",
     "esys/fahelper.js": "4bb2bc4b503471cff528863fdb901547b9fdb8ad0aca56a92db8e37b61ff6c2a",
     "esys/dtc.js": "a5d867b7346574f190cf1f8c49835f858b66b0b91612c2bfc44dc449800f6e56",
     "LICENSE": "e06a6dadb9bcd788d24d92f2e65b9a5055f1f54e76162cdd5b3607a4525816d5",

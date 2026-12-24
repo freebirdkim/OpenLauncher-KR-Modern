@@ -24,5 +24,6 @@
   "ui_accent": "blue",
   "auto_update_defs": false,
   "close_on_launch": false,
-  "esys_memory_mb": 0
+  "esys_memory_mb": 0,
+  "show_storage_info": true
 }

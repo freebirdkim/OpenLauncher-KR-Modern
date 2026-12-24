@@ -1,4 +1,4 @@
-# OpenLauncher 한글판 — 모던 에디션 v2
+# OpenLauncher 한글판 — 모던 에디션 v2.1
 
 ![Korea Edition](https://img.shields.io/badge/%F0%9F%87%B0%F0%9F%87%B7_Korea_Edition-%ED%95%9C%EA%B5%AD_%EC%82%AC%EC%9A%A9%EC%9E%90_%EC%A0%84%EC%9A%A9-0047A0)
 
@@ -14,28 +14,51 @@ BMW E-Sys용 오픈소스 도구 **OpenLauncher (Open CAFD Map)**를 한국어�
 
 ## 다운로드
 
-- **[Releases](../../releases)** → `OpenLauncher_KR_Modern_v2.zip` (약 26MB, 압축을 풀어 `OpenLauncher.bat` 실행)
-- 같은 릴리스에 `OpenLauncher_KR_Modern_v2.zip.sha256` 체크섬 파일을 함께 올려 두었습니다.
+- **[Releases](../../releases)** → `OpenLauncher_KR_Modern_v2.1.zip` (약 26MB, 압축을 풀어 `OpenLauncher.bat` 실행)
+- 같은 릴리스에 `OpenLauncher_KR_Modern_v2.1.zip.sha256` 체크섬 파일을 함께 올려 두었습니다.
+- 이전 릴리스: [v2.0.0](https://github.com/freebirdkim/OpenLauncher-KR-Modern/releases/tag/v2.0.0) (`OpenLauncher_KR_Modern_v2.zip`)
 
 ## 주요 기능
 
 - **모던 다크 네이비 UI**: 슬림 아이콘 사이드바(홈 · 설정 · 시스템 · 활동), 맨 위 E-Sys 버전 배너와 [▶ 실행] 버튼, 카드형 상태 화면. 설정에서 포인트 컬러 12종과 테마(다크/라이트)를 고를 수 있습니다.
 - **홈**: 시작 옵션 5개 토글(이름 표시, 열 때 이름 생성, 추가 유틸리티, FA/SVT 자동 백업, 클린 부팅), PSDZDATA · E-Sys 이름 · 백업 편집기 · BimmerCode · 정의 · 런처 업데이트 상태 카드.
-- **설정 (v2 재디자인)**: E-SYS 카드, 4칸 폴더 카드(E-Sys · psdzdata · 워크스페이스 · 치트시트), 포인트 컬러 스와치, 차대(main series) 조회, 고급 토글(자동 업데이트(정의·이름 데이터만), 시작 시 창 닫기 등), 바탕 화면/시작 메뉴 바로가기, 자동 저장.
+- **설정 (v2 재디자인)**: E-SYS 카드, 4칸 폴더 카드(E-Sys · psdzdata · 워크스페이스 · 치트시트), 포인트 컬러 스와치, 차대(main series) 조회, 치트키 Storage Info 토글(v2.1), 고급 토글(자동 업데이트(정의·이름 데이터만), 시작 시 창 닫기 등), 바탕 화면/시작 메뉴 바로가기, 자동 저장.
 - **시스템 (v2 신규)**: 이 PC의 OS · CPU · 메모리, 저장 장치(NVMe/SSD/HDD와 볼륨별 사용률), 네트워크 어댑터 표와 ENET 차량 연결(169.254.x.x) 판별, E-Sys 메모리(`-Xmx`) 권장/최대값과 검증 · 적용.
 - **E-Sys 26.x (Java 17) / 3.35.3 (Java 8) 멀티 버전**: 버전 배너 드롭다운으로 바로 전환, [+ E-Sys 추가]로 폴더를 고르면 버전을 자동 감지해 등록. 26.x용 OpenJDK Nashorn 15.7을 `lib\nashorn\`에 미리 탑재해 따로 받지 않습니다.
 - **E-Sys 안의 OpenLauncher 도구**: NCD 비교, 치트시트(커뮤니티/로컬), FA 도우미, DTC 읽기/지우기.
+- **치트키용 Storage Info 표시 (v2.1 신규)**: 설정 → `CHEAT KEYS` 카드의 토글로 E-Sys FDL 편집기 함수 코멘트 끝에 `[group=3000, start=2, end=2, mask=00000010b]` 형식의 Storage Info를 덧붙입니다. 기존 코멘트(정의 설명·주의 문구)는 보존하고 같은 태그는 중복으로 붙이지 않으며, 기본 켜짐입니다(`config.json`의 `show_storage_info`).
+- **치트시트 XML 복사 (v2.1 신규)**: E-Sys 치트시트 창의 **[XML 복사] / [그룹 포함 복사]** 버튼으로 FDL 편집기에서 선택한 함수(없으면 선택한 치트시트 단계)의 현재 값으로 `<function start="2" end="2" mask="00000010b" comment="...">01</function>` 조각을 클립보드에 한 번에 복사합니다. [그룹 포함 복사]는 `<group id="3000">...</group>`로 감쌉니다.
 - **BimmerCode 백업 편집기**, 정의/이름 데이터 업데이트(정의 카드의 [지금 업데이트]). OpenLauncher 창 · 백업 편집기 · E-Sys 안 도구의 제목/버튼/툴팁/메시지가 한국어이며 맑은 고딕(Malgun Gothic)을 우선 사용합니다.
 - **런처 자동 덮어쓰기는 차단**해 두어, 정의 업데이트를 눌러도 한글 코드와 모던 UI가 영문판으로 바뀌지 않습니다.
 
 ## 설치 · 실행 (요약)
 
 1. **준비물**: Windows 10/11, 이미 쓰고 있는 E-Sys와 psdzdata, Python 3.10 이상(python.org 설치본, tkinter 포함 — 추가 패키지 설치 불필요).
-2. [Releases](../../releases)에서 `OpenLauncher_KR_Modern_v2.zip`을 받아 새 폴더(예: `C:\OpenLauncher_KR_Modern_v2`)에 풀고 **`OpenLauncher.bat`**을 더블클릭합니다. (`OpenLauncher.bat`은 Microsoft Store의 가짜 python 스텁을 건너뛰고 실제 Python 설치를 찾습니다.)
+2. [Releases](../../releases)에서 `OpenLauncher_KR_Modern_v2.1.zip`을 받아 새 폴더(예: `C:\OpenLauncher_KR_Modern_v2_1`)에 풀고 **`OpenLauncher.bat`**을 더블클릭합니다. (`OpenLauncher.bat`은 Microsoft Store의 가짜 python 스텁을 건너뛰고 실제 Python 설치를 찾습니다.)
 3. 홈 배너에서 E-Sys 버전을 고르고 **[▶ 실행]**을 누릅니다. E-Sys에서 차량에 연결해 CAFD를 열면 이름과 값 라벨이 보입니다.
-4. 기존 한글판(모던 에디션 v1 포함)이 있다면: 새 폴더에 풀고 기존 `config.json`과 `workspace` 폴더를 그대로 복사해 오거나, 기존 설치 폴더에 덮어씁니다(단, `workspace`와 `config.json`은 건드리지 마세요).
+4. 기존 한글판(모던 에디션 v1 · v2 포함)이 있다면: 새 폴더에 풀고 기존 `config.json`과 `workspace` 폴더를 그대로 복사해 오거나, 기존 설치 폴더에 덮어씁니다(단, `workspace`와 `config.json`은 건드리지 마세요). 기존 `config.json`은 그대로 동작하고, v2.1에 새로 생긴 `show_storage_info`는 없으면 기본값(켜짐)으로 자동 보완됩니다.
 
-화면별 설명, 설정 항목, 업데이트, 번역 범위, v2에서 바뀐 파일까지 담은 전체 사용법은 **[`사용법_읽어주세요.txt`](사용법_읽어주세요.txt)** 에 있습니다. OpenLauncher 창 오른쪽 위 `?`(도움말) 버튼으로도 열립니다.
+화면별 설명, 설정 항목, 업데이트, 번역 범위, v2.1에서 바뀐 파일까지 담은 전체 사용법은 **[`사용법_읽어주세요.txt`](사용법_읽어주세요.txt)** 에 있습니다. OpenLauncher 창 오른쪽 위 `?`(도움말) 버튼으로도 열립니다.
+
+## 치트키 Storage Info · XML 복사 사용법 (v2.1)
+
+1. **Storage Info 표시 켜기**: 설정 → `CHEAT KEYS` 카드 → **치트키용 Storage Info 표시 (start / end / mask)** 토글(기본 켜짐). 설정은 `config.json`에 바로 저장되고 다음 E-Sys 시작부터 적용됩니다.
+2. E-Sys를 시작해 CAFD를 열면 FDL 편집기 함수 코멘트에 `[group=3000, start=2, end=2, mask=00000010b]` 형식으로 그룹 주소 · 시작/끝 바이트 · 마스크가 보입니다(예: `FesSportWorldMode1 | [group=300B, start=5, end=5, mask=00000011b]`).
+3. OpenLauncher 도구의 **치트시트** 창에서 FDL 편집기 트리의 함수를 선택하고 **[XML 복사]** 를 누르면 `<function start="26" end="26" mask="00000010b" comment="Launch Control">01</function>` 가 클립보드에 복사됩니다(값 이름이 있으면 `aktiv`/`nicht_aktiv` 같은 이름, 없으면 HEX). **[그룹 포함 복사]** 는 같은 조각을 `<group id="3000">…</group>` 로 감싸 복사합니다.
+4. 복사한 조각을 치트시트 XML의 `<code description="...">` 안에 붙여 넣으면 그대로 하나의 치트키가 됩니다.
+
+## 업데이트 내역
+
+### v2.1.0 (2026-12-24)
+
+- **FDL 에디터 코멘트 치트키용 Storage Info**: `esys/agent.js`가 함수 코멘트에 `[group=.., start=.., end=.., mask=..]` 태그를 추가(기존 코멘트 보존, 중복 방지). `ocm/config.py`의 `show_storage_info`(기본 `true`), `-Docm.showStorageInfo` JVM 프로퍼티, 설정 탭 `CHEAT KEYS` 토글 추가.
+- **치트시트 XML 복사 버튼**: `esys/cheatsheet.js`에 [XML 복사] / [그룹 포함 복사] 추가 — FDL 편집기 트리 선택 함수(또는 선택한 치트시트 단계)의 그룹 · 바이트 · 마스크 · 함수명/설명 · 현재 값을 치트시트 XML 스키마 그대로 클립보드에 복사하고 상태 메시지로 피드백.
+- 창 제목·사이드바에 `모던 에디션 v2.1` 표기. 원작 `OpenCAFDMap` 버전(`VERSION` 3.0.1.2)과 기존 기능·UI는 그대로입니다.
+- 검증: Python 단위 테스트 229개 중 228 통과(실패 1개는 v2와 동일한 Windows 전용 기준선), JavaScript 검사 67개 통과, `node --check` 구문 오류 0, `esys/*.js` ASCII/`\uXXXX` 및 `.bat` ASCII+CRLF 확인, Xvfb 헤드리스 Tk에서 토글 저장·`-Docm.showStorageInfo=1/0` 전달 확인. 실제 Windows E-Sys 실기 테스트는 미검증.
+
+### v2.0.0 (2026-12-24)
+
+- 시스템 탭(OS · CPU · 메모리 · 저장 장치 · 네트워크 · ENET 차량 연결 · E-Sys 메모리), 설정 탭 재디자인(4칸 폴더 카드 · 포인트 컬러 12종 · 차대 조회 · 고급 토글 · 자동 저장), `close_on_launch` · `auto_update_defs` 옵션.
 
 ## 출처 · 라이선스 · 주의
 

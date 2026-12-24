@@ -525,6 +525,7 @@ def launch_command(cfg, spec=None):
         f"-Docm.esysVersion={esys_version(d)}",
         f"-Docm.testedEsys={','.join(TESTED_ESYS)}",
         f"-Docm.tryUntested={'1' if cfg.get('try_untested_esys') else '0'}",
+        f"-Docm.showStorageInfo={'1' if config.show_storage_info(cfg) else '0'}",   # v2.1: start/end/mask in FDL comments
         "-Docm.ui=" + ("zh-CN" if cfg.get("ui_language") == "zh-CN" else
                        "ko-KR" if cfg.get("ui_language") == "ko-KR" else "en"),   # OpenLauncher's panels in E-Sys
         f"-Docm.esysLanguage={esys_language_value(cfg.get('esys_language'))}",  # E-Sys's language, "" = its own  # Cheat Sheet Apply on untested versions

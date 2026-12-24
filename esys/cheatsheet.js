@@ -342,6 +342,97 @@
     tree.scrollPathToVisible(path);
   }
 
+  // ------------------------------------------------------------------ cheat-key XML copy (modern v2.1)
+  // Select a function in the FDL editor tree (or a cheat-sheet step) and copy its cheat-sheet XML:
+  //   <function start="2" end="2" mask="00000010b" comment="NAME">01</function>
+  // "Copy with group" wraps it in <group id="3000">...</group>, the shape loadSheets() reads.
+  function xmlEscape(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  // agent.js (Storage Info) appends " | [group=3000, start=2, end=2, mask=00000010b]" to function comments: drop it
+  function stripStorageTag(s) {
+    return String(s || "").replace(/\s*\|\s*\[group=[^\]]*\]/g, "").replace(/\[group=[^\]]*\]/g, "")
+      .replace(/\s*\|\s*$/g, "").trim();
+  }
+  function xmlComment(name, comment) {
+    name = String(name || "").trim();
+    comment = stripStorageTag(comment).replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
+    if (!name) return comment;
+    if (!comment || comment === name) return name;
+    if (comment.indexOf(name) === 0) return comment;
+    return name + " - " + comment;
+  }
+  // Current value for the XML: the value name when exactly one of this function's values matches (aktiv,
+  // nicht_aktiv, ...), otherwise the hex bytes ("01", or "04, 52, 44" for a multi-byte function).
+  function xmlValue(fn) {
+    var interp = fn ? fn.getInterpretation() : null;
+    var hex = interp ? tvalueHex(interp.getValues()) : "";
+    if (!hex) return "";
+    if (hex.length > 2) return hex.match(/../g).join(", ");
+    hex = padHex(hex, 2);
+    var cps = fn.getCondParam(), found = null, dup = false;
+    for (var i = 0; cps && i < cps.size(); i++) {
+      var cp = cps.get(i);
+      if (tvalueHex(cp.getValues()) !== hex) continue;
+      var nm = valueName(cp.getParamName()).trim();
+      if (!nm || sheetHex(nm) !== null) continue;        // a hex-looking label is no value name
+      if (found !== null && found !== nm) dup = true;
+      found = nm;
+    }
+    return (found !== null && !dup) ? found : hex;
+  }
+  function functionXml(info) {
+    return '<function start="' + info.start + '" end="' + info.end + '" mask="' + xmlEscape(info.mask) +
+           '" comment="' + xmlEscape(info.comment || "") + '">' + xmlEscape(info.value || "") + "</function>";
+  }
+  function cheatXml(info, withGroup) {
+    if (!withGroup) return functionXml(info);
+    return '<group id="' + xmlEscape(info.addr || "") + '">\r\n  ' + functionXml(info) + "\r\n</group>";
+  }
+  // Function of the FDL editor tree's selection (a value node under a function counts for that function).
+  function selectedFunction(tree) {
+    if (!tree) return null;
+    var path = null;
+    try { path = tree.getSelectionPath(); } catch (eP) {}
+    if (!path) return null;
+    var fn = null, at = -1;
+    for (var k = path.getPathCount() - 1; k >= 0 && !fn; k--) {
+      var u = uoOf(path.getPathComponent(k));
+      if (u && u.getStorageInfo) { fn = u; at = k; }
+    }
+    if (!fn) return null;
+    var si = fn.getStorageInfo();
+    var st = si && si.getStart() ? si.getStart().intValue() : 0;
+    var en = si && si.getEnd() ? si.getEnd().intValue() : st;
+    var mk = si && si.getMask() && si.getMask().getValue() ? normMask(si.getMask().getValue()) : "11111111b";
+    var addr = "";
+    for (var i = at - 1; i >= 0 && !addr; i--) {
+      var g = uoOf(path.getPathComponent(i));
+      if (g && g.getAddress) addr = String(g.getAddress()).toUpperCase();
+    }
+    return { addr: addr, start: st, end: en, mask: mk, comment: xmlComment(fn.getName(), fn.getComment()),
+             value: xmlValue(fn), fromTree: true };
+  }
+  // Step of the selected cheat-sheet entry (used when the FDL tree selection is not a function).
+  function selectedStepInfo(state, row) {
+    if (!state || !state.sel) return null;
+    var r = state.sel.results[row >= 0 ? row : 0];
+    if (!r) return null;
+    var s = r.step;
+    if (r.hit && r.hit.fn) {
+      var fn = r.hit.fn;
+      return { addr: String(r.hit.addr || s.addr || "").toUpperCase(), start: s.start, end: s.end, mask: s.mask,
+               comment: xmlComment(fn.getName(), fn.getComment()), value: xmlValue(fn), fromTree: false };
+    }
+    return { addr: String(s.addr || "").toUpperCase(), start: s.start, end: s.end, mask: s.mask,
+             comment: s.comment || "", value: String(s.value || "").trim(), fromTree: false };
+  }
+  function copyToClipboard(text) {
+    var StringSelection = Java.type("java.awt.datatransfer.StringSelection");
+    Awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+  }
+
   // ------------------------------------------------------------------ the pane
   var ui = null;
 
@@ -424,14 +515,18 @@
     stepTable.setSelectionMode(Sw.ListSelectionModel.SINGLE_SELECTION);
     var detail = new Sw.JLabel(" ");
     var bGo = new Sw.JButton(tr("Go to", "\u8F6C\u5230", "\uC774\uB3D9")), bApply = new Sw.JButton(tr("Apply", "\u5E94\u7528", "\uC801\uC6A9")), status = new Sw.JLabel(" ");
+    var bXml = new Sw.JButton(tr("Copy XML", null, "XML \uBCF5\uC0AC"));
+    var bXmlGroup = new Sw.JButton(tr("Copy with group", null, "\uADF8\uB8F9 \uD3EC\uD568 \uBCF5\uC0AC"));
     bGo.setToolTipText(tr("Select this function in the FDL tree (the selected step, or the first one)", null, "FDL \uD2B8\uB9AC\uC5D0\uC11C \uC774 \uD568\uC218\uB97C \uC120\uD0DD\uD569\uB2C8\uB2E4(\uC120\uD0DD\uD55C \uB2E8\uACC4 \uB610\uB294 \uCCAB \uB2E8\uACC4)"));
     bApply.setToolTipText(tr("Pick these values in the FDL editor (only the open NCD changes; save and code in E-Sys as usual)", null, "FDL \uD3B8\uC9D1\uAE30\uC5D0\uC11C \uC774 \uAC12\uB4E4\uC744 \uC120\uD0DD\uD569\uB2C8\uB2E4(\uC5F4\uB9B0 NCD\uB9CC \uBC14\uB01C; \uC800\uC7A5\uACFC \uCF54\uB529\uC740 \uD3C9\uC18C\uCC98\uB7FC E-Sys\uC5D0\uC11C)"));
+    bXml.setToolTipText(tr("Copy the cheat-key XML of the function selected in the FDL editor tree (or the selected cheat-sheet step)", null, "FDL \uD3B8\uC9D1\uAE30 \uD2B8\uB9AC\uC5D0\uC11C \uC120\uD0DD\uD55C \uD568\uC218(\uC5C6\uC73C\uBA74 \uC120\uD0DD\uD55C \uCE58\uD2B8\uC2DC\uD2B8 \uB2E8\uACC4)\uC758 \uCE58\uD2B8\uD0A4 XML\uC744 \uD074\uB9BD\uBCF4\uB4DC\uC5D0 \uBCF5\uC0AC\uD569\uB2C8\uB2E4"));
+    bXmlGroup.setToolTipText(tr("Copy the same XML wrapped in <group id=\"...\">", null, "\uAC19\uC740 XML\uC744 <group id=\"...\">\uB85C \uAC10\uC2F8\uC11C \uBCF5\uC0AC\uD569\uB2C8\uB2E4"));
     if (h.applyEnabled === false) {                 // untested E-Sys version without "Try anyway"
       bApply.setEnabled(false);
       bApply.setToolTipText(h.applyOffReason || tr("Apply is off on this E-Sys version", null, "\uC774 E-Sys \uBC84\uC804\uC5D0\uC11C\uB294 \uC801\uC6A9\uC774 \uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4"));
     }
     var actions = new Sw.JPanel(new Awt.FlowLayout(Awt.FlowLayout.RIGHT, 4, 0));
-    actions.add(bGo); actions.add(bApply);
+    actions.add(bGo); actions.add(bApply); actions.add(bXml); actions.add(bXmlGroup);
     var stepHead = new Sw.JPanel(new Awt.BorderLayout(4, 2));
     stepHead.add(detail, Awt.BorderLayout.CENTER);
     stepHead.add(actions, Awt.BorderLayout.EAST);
@@ -501,6 +596,28 @@
       goTo(state.tree, r.hit.node);
       status.setText(" ");
     });
+    function copyXml(withGroup) {
+      var tree = split ? findTree(split.getLeftComponent()) : null;
+      var info = selectedFunction(tree) || selectedStepInfo(state, stepTable.getSelectedRow());
+      if (!info) {
+        status.setText(tr("Select a function in the FDL editor tree or a cheat-sheet step first.", null, "FDL \uD3B8\uC9D1\uAE30 \uD2B8\uB9AC\uC5D0\uC11C \uD568\uC218\uB97C \uC120\uD0DD\uD558\uAC70\uB098 \uCE58\uD2B8\uC2DC\uD2B8 \uD56D\uBAA9\uC744 \uBA3C\uC800 \uC120\uD0DD\uD558\uC138\uC694."));
+        return;
+      }
+      var text = cheatXml(info, withGroup);
+      try {
+        copyToClipboard(text);
+        log("Cheat Sheet: copied XML " + text.replace(/\r\n/g, " "));
+        status.setText(tf(tr(withGroup ? "Copied XML with its group: {xml}" : "Copied XML to the clipboard: {xml}", null,
+                             withGroup ? "\uADF8\uB8F9 \uD3EC\uD568 XML\uC744 \uD074\uB9BD\uBCF4\uB4DC\uC5D0 \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4: {xml}"
+                                        : "XML\uC744 \uD074\uB9BD\uBCF4\uB4DC\uC5D0 \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4: {xml}"),
+                          ["xml", text.replace(/\r\n/g, " ")]));
+      } catch (eC) {
+        log("Cheat Sheet: XML copy failed: " + eC);
+        status.setText(tf(tr("XML copy failed: {error}", null, "XML \uBCF5\uC0AC \uC2E4\uD328: {error}"), ["error", eC]));
+      }
+    }
+    bXml.addActionListener(function () { copyXml(false); });
+    bXmlGroup.addActionListener(function () { copyXml(true); });
     bApply.addActionListener(function () {
       if (!state.sel) { status.setText(tr("Pick an entry first.", null, "\uBA3C\uC800 \uD56D\uBAA9\uC744 \uC120\uD0DD\uD558\uC138\uC694.")); return; }
       var done = 0, skipped = [], errs = [];
@@ -597,5 +714,8 @@
   return { open: open, tick: tick, view: function () { return split; },   // view: for the section's selection mark
            // for tests (esys/test_apply.js): Apply's own steps on whatever CAFD the FDL editor shows
            test: { findTree: findTree, indexCaf: indexCaf, applyStep: applyStep, applyCustom: applyCustom,
-                   fdlController: fdlController, tvalueHex: tvalueHex } };
+                   fdlController: fdlController, tvalueHex: tvalueHex,
+                   xmlEscape: xmlEscape, stripStorageTag: stripStorageTag, xmlComment: xmlComment, xmlValue: xmlValue,
+                   functionXml: functionXml, cheatXml: cheatXml, selectedFunction: selectedFunction,
+                   selectedStepInfo: selectedStepInfo, copyToClipboard: copyToClipboard } };
 });

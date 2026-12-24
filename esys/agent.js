@@ -18,6 +18,9 @@
   var LOG_FILE = new File(String(System.getProperty("ocm.log")));
   var SCRIPT_FILE = new File(String(System.getProperty("ocm.agent")));
   var SERIES = String(System.getProperty("ocm.series") || "G020");
+  // modern v2.1: -Docm.showStorageInfo=1 (default on) appends [group=3000, start=2, end=2, mask=00000010b] to
+  // each function's comment, so the cheat-sheet XML for a parameter can be copied straight from the FDL editor.
+  var SHOW_STORAGE_INFO = String(System.getProperty("ocm.showStorageInfo", "1")) !== "0";
   // optional: -Docm.dumps=<folder> writes what was applied per CAFD (for debugging definitions)
   var DUMP_DIR = System.getProperty("ocm.dumps") ? String(System.getProperty("ocm.dumps")) : null;
   if (DUMP_DIR) new File(DUMP_DIR).mkdirs();
@@ -480,6 +483,22 @@
       .replace(/"/g, "&quot;");
   }
 
+  // <storage-info>
+  // Storage Info tag for a function's comment (cheat-key XML: <group id=..><function start=.. end=.. mask=..>).
+  function storageInfoTag(addr, start, end, maskStr) {
+    return "[group=" + addr + ", start=" + start + ", end=" + end + ", mask=" + maskStr + "]";
+  }
+  // Append the tag once, keeping any existing comment (definition comment, VALUES_NOTE, ...). Returns true when added.
+  function addStorageInfo(fn, addr, start, end, maskStr) {
+    var tag = storageInfoTag(addr, start, end, maskStr);
+    var cur = fn.getComment() ? String(fn.getComment()) : "";
+    // already there (same numbers, any spacing): never add it twice, e.g. after an agent hot reload
+    if (cur.replace(/\s+/g, "").indexOf(tag.replace(/\s+/g, "")) >= 0) return false;
+    fn.setComment(cur ? cur + " | " + tag : tag);
+    return true;
+  }
+  // </storage-info>
+
   function applyAndDumpCaf(caf) {
     var hdr = caf.getSweHeader();
     var ident = hdr ? hdr.getCafIdent() : null;
@@ -680,6 +699,8 @@
               posMatch = null;  // named otherwise (definition, cheat sheet): keep its values as they are
             }
           }
+
+          if (SHOW_STORAGE_INFO) addStorageInfo(fn, addr, start, end, maskStr);
 
           var defHex = extractTValueHex(fn.getDefVal());
           var fnIdHex = padHex(java.lang.Integer.toHexString(fnCounter++), 16);

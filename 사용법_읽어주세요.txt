@@ -1,8 +1,8 @@
-OpenLauncher 한글판 - 모던 에디션 v2 (시스템·새 설정 탭)  (v3.0.1.2 / 2026-12-23)
+OpenLauncher 한글판 - 모던 에디션 v2.1 (치트키 Storage Info · XML 복사)  (v3.0.1.2 / 2026-12-24)
 ==========================================================================
 
 이 폴더는 BMW E-Sys용 무료 오픈소스 도구 OpenLauncher(Open CAFD Map, shamair28/OpenCAFDMap)를
-한국어로 옮기고 다크 네이비 모던 UI와 편의 기능을 더한 비공식 한글판 "모던 에디션 v2"입니다.
+한국어로 옮기고 다크 네이비 모던 UI와 편의 기능을 더한 비공식 한글판 "모던 에디션 v2.1"입니다.
 코드는 MIT 라이선스 그대로이며 LICENSE와 원작자 고지를 유지했습니다.
 BMW와는 관련이 없고, 코딩은 사용자 본인 책임입니다.
 
@@ -15,11 +15,11 @@ BMW와는 관련이 없고, 코딩은 사용자 본인 책임입니다.
   * E-Sys 26.x용 Nashorn이 lib\nashorn\에 미리 들어 있어서 따로 받을 필요가 없습니다.
 
 ■ 2. 압축 풀기 / 실행
-- 새로 설치: 이 zip을 새 폴더(예: C:\OpenLauncher_KR_Modern_v2)에 풀고 OpenLauncher.bat을 더블클릭.
+- 새로 설치: 이 zip을 새 폴더(예: C:\OpenLauncher_KR_Modern_v2_1)에 풀고 OpenLauncher.bat을 더블클릭.
 - 기존 한글판(모던 에디션 v1 포함)이 이미 있다면:
   (a) 새 폴더에 풀고, 기존 폴더의 config.json과 workspace 폴더를 그대로 쓰거나 복사해 옵니다.
-      (기존 config.json은 그대로 동작합니다. v2에 새로 생긴 항목(ui_accent, esys_memory_mb,
-      auto_update_defs, close_on_launch)은 없으면 기본값으로 자동 보완됩니다.)
+      (기존 config.json은 그대로 동작합니다. v2/v2.1에 새로 생긴 항목(ui_accent, esys_memory_mb,
+      auto_update_defs, close_on_launch, show_storage_info)은 없으면 기본값으로 자동 보완됩니다.)
   (b) 또는 기존 설치 폴더에 그대로 덮어쓰기(workspace 폴더와 config.json은 건드리지 마세요).
   * workspace 폴더(정의·DB·로그)는 그대로 쓰면 다시 만들 필요가 없습니다.
 - 바탕 화면 / 시작 메뉴 바로가기: 설정 맨 아래 "바로가기" 카드의 [바탕 화면 바로가기 만들기],
@@ -101,7 +101,13 @@ Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 �
 4) 차대 조회 (CHASSIS LOOKUP) 카드:
    - 차대 코드(예: G30)를 고르면 바로 아래 상자에 E-Sys 연결 대상(예: S15A)과 메인 시리즈(예: G030)를
      즉시 보여 줍니다. (기본값은 현재 메인 시리즈에 맞는 섀시를 먼저 고릅니다 - G030이면 G30.)
-5) 고급 (ADVANCED) 카드 - 둥근 토글 스위치 4개 + 자동 저장 표시:
+5) 치트키 Storage Info (CHEAT KEYS) 카드 - 둥근 토글 스위치 1개 (v2.1 신규):
+   - 치트키용 Storage Info 표시 (start / end / mask) (show_storage_info, 기본 켜짐)
+     * 켜면 E-Sys FDL 편집기 함수 코멘트 끝에 [group=3000, start=2, end=2, mask=00000010b] 형식의
+       Storage Info를 덧붙입니다. 기존 코멘트(정의 파일 설명·주의 문구)는 그대로 보존됩니다.
+     * 저장 즉시 config.json에 기록되고, 다음 E-Sys 시작부터 적용됩니다.
+     * 끄면 코멘트에 Storage Info를 붙이지 않습니다(기본 이름·설명만).
+6) 고급 (ADVANCED) 카드 - 둥근 토글 스위치 4개 + 자동 저장 표시:
    - 모든 CAFD 버전 내보내기 (export_all_versions, 기본 꺼짐)
    - 그대로 시도 (미검증 E-Sys) (try_untested_esys, 기본 꺼짐)
    - 자동 업데이트 (정의·이름 데이터만) (auto_update_defs, 기본 꺼짐)
@@ -110,9 +116,9 @@ Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 �
    - E-Sys 실행 시 런처 자동 닫기 (close_on_launch, 기본 꺼짐)
      * 켜면 [▶ 실행]으로 E-Sys가 정상 시작된 뒤 OpenLauncher 창이 자동으로 닫힙니다.
        시작이 실패하면 창은 그대로 남아 오류를 보여 줍니다.
-6) 바로가기 (SHORTCUTS) 카드 (맨 아래): [바탕 화면 바로가기 만들기] / [시작 메뉴 바로가기 만들기].
-- 자동 저장되는 config.json 항목(기존 항목 100% 호환 + v2 신규):
-  ui_accent("blue"), esys_memory_mb(0), auto_update_defs(false), close_on_launch(false).
+7) 바로가기 (SHORTCUTS) 카드 (맨 아래): [바탕 화면 바로가기 만들기] / [시작 메뉴 바로가기 만들기].
+- 자동 저장되는 config.json 항목(기존 항목 100% 호환 + v2/v2.1 신규):
+  ui_accent("blue"), esys_memory_mb(0), auto_update_defs(false), close_on_launch(false), show_storage_info(true).
 
 ■ 6. E-Sys 26.x (Java 17) 와 3.35.3 (Java 8) — 멀티 버전 전환 (v1과 동일)
 - E-Sys 26.x(Java 17) 지원은 기본으로 켜져 있습니다.
@@ -136,6 +142,11 @@ Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 �
    - NCD 비교: NCD 파일 두 개를 나란히 비교(읽기 전용, 차이만 보기, 차이 TSV 저장).
    - 치트시트: E-Sys FDL 편집기 옆에 커뮤니티/로컬 치트시트. [이동]은 함수 선택, [적용]은 값 설정
      (열린 NCD만 바뀜; 저장·코딩은 평소처럼 E-Sys에서).
+     * [XML 복사] / [그룹 포함 복사] (v2.1 신규): FDL 편집기 트리에서 선택한 함수(없으면 선택한
+       치트시트 단계)의 현재 값으로 치트키 XML 조각을 클립보드에 복사합니다.
+       예: <function start="2" end="2" mask="00000010b" comment="NAME">01</function>
+       [그룹 포함 복사]: <group id="3000"> ... </group>로 감싸서 복사합니다. 그대로 치트시트 XML의
+       <code> 안에 붙여 넣으면 됩니다(값 이름이 있으면 aktiv/nicht_aktiv 같은 이름, 없으면 HEX).
    - FA 도우미: FA(VO) 편집·검사, CAFD 확인(PsdZ), E-Sys FA에 적용 / FA 다른 이름으로 저장.
    - DTC: 차량 고장 코드 읽기/지우기(고장 텍스트는 data\dtc\, ISTA 기반).
 4) BimmerCode 백업 편집기: 설정에서 "BimmerCode 백업" 카드를 지정한 뒤 홈 "BimmerCode" 카드의
@@ -154,7 +165,17 @@ Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 �
 - OpenLauncher 창, BimmerCode 백업 편집기, E-Sys 안의 OpenLauncher 섹션(NCD 비교/치트시트/FA 도우미/DTC)의
   제목·버튼·탭·툴팁·상태 메시지·다이얼로그·안내 문구를 한국어로 옮겼습니다. 모든 한글 텍스트는
   맑은 고딕(Malgun Gothic)을 우선 사용합니다.
-- v2에서 추가/수정한 파일 (v1 모던 에디션 대비):
+- v2.1에서 추가/수정한 파일 (v2 대비):
+  * esys/agent.js      - -Docm.showStorageInfo가 켜지면 함수 코멘트에 [group=.., start=.., end=.., mask=..] 추가
+                         (기존 코멘트 보존, 같은 태그 중복 방지). 덤프·매칭 로직은 그대로
+  * esys/cheatsheet.js - [XML 복사] / [그룹 포함 복사] 버튼, XML 조각 생성·클립보드 복사
+  * openlauncher.py    - 설정 탭 CHEAT KEYS 카드(치트키용 Storage Info 토글), 사이드바 모던 v2.1 표기
+  * ocm/config.py      - show_storage_info 기본값(true)과 도우미
+  * ocm/esys.py        - E-Sys 실행 시 -Docm.showStorageInfo=1/0 전달
+  * ocm/ui_language.py - v2.1 새 문구 한국어 번역, 창 제목에 모던 에디션 v2.1 표기
+  * config.example.json - show_storage_info 추가
+  * tests/test_v21_cheat_storage.py - (신규) Storage Info 태그·중복 방지, XML 이스케이프·조립, 클립보드 복사 테스트
+- v2에서 추가/수정한 파일 (v1 모던 에디션 대비, v2.1에도 그대로 포함):
   * ocm/system_info.py  - (신규) PC OS/CPU/메모리/저장 장치/네트워크 조회 + ENET 169.254.x.x 판별
                           + E-Sys 메모리(-Xmx) 권장/최대/검증 도우미 (Windows PowerShell/CIM + Linux 폴백)
   * openlauncher.py     - 시스템 탭(OS 배너·1x3 상태 카드·저장 장치·네트워크 표·E-Sys 메모리 설정기),
@@ -168,7 +189,7 @@ Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 �
   * tests/test_system_and_settings_v2.py - (신규) ENET 판별, 디스크/네트워크 파싱, -Xmx 검증·반영,
                           close_on_launch, auto_update_defs, 컬러 팔레트, 자동 저장 테스트 33개
   * config.example.json - v2 신규 항목 추가
-- v1 그대로 보존: OpenLauncher.bat(ASCII+CRLF, Store 스텁 회피), esys\*.js(한글화 4종 도구),
+- v1 그대로 보존: OpenLauncher.bat(ASCII+CRLF, Store 스텁 회피), esys\*.js(한글화 4종 도구 - v2.1에서 cheatsheet.js에 XML 복사 추가),
   ocm/bc_gui.py, names\, definitions\(2026.12.22.1), data\, lib\nashorn\, LICENSE,
   esys_profiles 멀티 버전, 홈 5개 토글 + 3x2 카드, 기존 config.json.
 - BMW 기술 식별자(CAFD, FDL, NCD, FA, VO, SVT, DTC, wert_xx, aktiv, nicht_aktiv, SA5AC 등)와

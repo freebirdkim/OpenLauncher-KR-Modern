@@ -153,6 +153,8 @@ class OpenLauncher(tk.Tk):
         ttk.Button(foot, text=self.tr("◐\nTheme"), style="SlimNav.TButton", command=self.cycle_theme).pack(fill="x")
         ttk.Label(foot, text=self.tr(VERSION or "source checkout"), style="SideMuted.TLabel",
                   anchor="center").pack(fill="x", pady=(6, 0))
+        ttk.Label(foot, text=self.tr("Modern v2.1"), style="SideMuted.TLabel",
+                  anchor="center").pack(fill="x")
         tk.Frame(self, bg=C["border"], width=1).pack(side="left", fill="y")
 
         # main area ---------------------------------------------------------------
@@ -412,6 +414,8 @@ class OpenLauncher(tk.Tk):
 
     def _build_settings(self, page):
         C = ui.C
+        self.adv_vars = {}
+        self.adv_toggles = {}
         # ------------------------------------------------------------------ E-SYS card
         es = ui.card(page, padding=(22, 16))
         es.outer.pack(fill="x")
@@ -560,6 +564,26 @@ class OpenLauncher(tk.Tk):
         self.chassis_series_var = tk.StringVar(value="–")
         ttk.Label(r2, textvariable=self.chassis_series_var, style="Card2Value.TLabel").pack(side="right")
 
+        # ------------------------------------------------------------------ Cheat key storage info (v2.1)
+        ck = ui.card(page, padding=(20, 14))
+        ck.outer.pack(fill="x", pady=(14, 0))
+        ck_left = ttk.Frame(ck, style="Card.TFrame")
+        ck_left.pack(side="left", fill="x", expand=True)
+        ttk.Label(ck_left, text="CHEAT KEYS", style="Eyebrow.TLabel").pack(anchor="w")
+        ttk.Label(ck_left, text=self.tr("Cheat key storage info (start / end / mask)"),
+                  style="CardH.TLabel").pack(anchor="w", pady=(2, 4))
+        ttk.Label(ck_left, text=self.tr("Show [group=3000, start=2, end=2, mask=00000010b] in FDL editor comments. "
+                                        "Applies after E-Sys restarts."),
+                  style="CardMuted.TLabel", wraplength=620, justify="left").pack(anchor="w")
+        ck_right = ttk.Frame(ck, style="Card.TFrame")
+        ck_right.pack(side="right", anchor="n", padx=(16, 0))
+        self.storage_info_var = tk.BooleanVar(value=config.show_storage_info(self.cfg))
+        self.adv_vars["show_storage_info"] = self.storage_info_var
+        ck_toggle = ui.ToggleSwitch(ck_right, self.storage_info_var,
+                                    command=lambda: self._advanced_toggled("show_storage_info"), bg=C["card"])
+        ck_toggle.pack(side="right")
+        self.adv_toggles["show_storage_info"] = ck_toggle
+
         # ------------------------------------------------------------------ Advanced (toggles + auto-save note)
         adv = ui.card(page, padding=(20, 14))
         adv.outer.pack(fill="x", pady=(14, 0))
@@ -578,8 +602,6 @@ class OpenLauncher(tk.Tk):
         ttk.Label(right, textvariable=self.autosave_time, style="CardMuted.TLabel").pack(side="left", padx=(4, 0))
         grid = ttk.Frame(adv, style="Card.TFrame")
         grid.pack(fill="x", pady=(10, 0))
-        self.adv_vars = {}
-        self.adv_toggles = {}
         adv_defs = (
             ("export_all_versions", "Export every CAFD version"),
             ("try_untested_esys", "Try anyway (untested E-Sys)"),
@@ -1199,6 +1221,7 @@ class OpenLauncher(tk.Tk):
         self.cfg["try_untested_esys"] = self.try_untested.get()
         self.cfg["auto_update_defs"] = self.auto_update_var.get()
         self.cfg["close_on_launch"] = self.close_on_launch_var.get()
+        self.cfg["show_storage_info"] = self.storage_info_var.get()
         # keep the multi-version list in step: a folder typed into "E-Sys folder" is added as a profile
         esys_profiles.ensure(self.cfg)
         config.save(self.cfg)
