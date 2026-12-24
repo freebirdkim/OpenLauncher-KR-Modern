@@ -657,11 +657,11 @@ KO = {
     "Internet": "인터넷",
     "Auto-update: definitions and names data": "자동 업데이트: 정의·이름 데이터",
     "E-Sys started: closing OpenLauncher": "E-Sys를 시작했습니다: OpenLauncher를 닫습니다",
-    # Modern v2.1: cheat key storage info (FDL comments) + cheat sheet XML copy
-    "Modern v2.1": "모던 v2.1",
+    # Modern v2.1: cheat key storage info (FDL comments) + cheat sheet XML copy (v2.1.1: also the FDL tree name)
+    "Modern v2.1.1": "모던 v2.1.1",
     "Cheat key storage info (start / end / mask)": "치트키용 Storage Info 표시 (start / end / mask)",
-    "Show [group=3000, start=2, end=2, mask=00000010b] in FDL editor comments. Applies after E-Sys restarts.":
-        "FDL 에디터 코멘트에 [group=3000, start=2, end=2, mask=00000010b]를 표시합니다. E-Sys를 다시 시작하면 적용됩니다.",
+    "Show [3503 | 2-2 | 00000010b] in FDL editor tree function names. Applies after E-Sys restarts.":
+        "FDL 에디터 트리 함수 이름에 [3503 | 2-2 | 00000010b] 형태로 표시합니다. E-Sys를 다시 시작하면 적용됩니다.",
 }
 
 
@@ -704,7 +704,7 @@ def _ko_esys_not_found(m):
 
 
 PATTERNS_KO = (
-    (re.compile(r"^OpenLauncher (.*) - Open CAFD Map$"), r"OpenLauncher \1 - Open CAFD Map (한글판 모던 에디션 v2.1)"),
+    (re.compile(r"^OpenLauncher (.*) - Open CAFD Map$"), r"OpenLauncher \1 - Open CAFD Map (한글판 모던 에디션 v2.1.1)"),
     (re.compile(r"^Installed (.+)\nAvailable (.+)$"), r"설치됨 \1\n사용 가능 \2"),
     (re.compile(r"^Installed (\d[\d.]*)$"), r"설치됨 \1"),
     (re.compile(r"^([\d,]+) CAFDs$"), r"CAFD \1개"),

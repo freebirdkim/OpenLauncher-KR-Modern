@@ -26,16 +26,20 @@ if (!storageBlock) {
   vm.createContext(actx);
   vm.runInContext(storageBlock[1], actx);
   const tag = actx.storageInfoTag, add = actx.addStorageInfo;
+  const ntag = actx.storageNameTag, nadd = actx.addStorageNameTag;
 
   eq(tag("3000", 2, 2, "00000010b"), "[group=3000, start=2, end=2, mask=00000010b]", "storageInfoTag format");
   eq(tag("300B", 8, 9, "11111111b"), "[group=300B, start=8, end=9, mask=11111111b]", "storageInfoTag multi byte");
 
-  function fakeFn(comment) {
-    let c = comment;
+  function fakeFn(comment, name) {
+    let c = comment, n = name;
     return {
       getComment: () => c,
       setComment: (v) => { c = v; },
-      comment: () => c
+      comment: () => c,
+      getName: () => n,
+      setName: (v) => { n = v; },
+      name: () => n
     };
   }
 
@@ -58,11 +62,43 @@ if (!storageBlock) {
   eq(add(other, "3000", 3, 3, "00000010b"), true, "different byte -> another tag is added");
   ok(other.comment().indexOf("start=3, end=3") > 0, "different byte: second tag present");
 
+  // v2.1.1: the tree-visible function name tag
+  eq(ntag("3503", 2, 2, "00000010b"), " [3503 | 2-2 | 00000010b]", "storageNameTag single byte format");
+  eq(ntag("300B", 8, 9, "11111111b"), " [300B | 8-9 | 11111111b]", "storageNameTag multi byte format");
+
+  fn = fakeFn(null, "SCD_DELAY_COUNT_HW (?)");
+  eq(nadd(fn, "3503", 2, 2, "00000010b"), "SCD_DELAY_COUNT_HW (?)", "addName: returns the clean name");
+  eq(fn.name(), "SCD_DELAY_COUNT_HW (?) [3503 | 2-2 | 00000010b]", "addName: tag appended to the function name");
+  eq(nadd(fn, "3503", 2, 2, "00000010b"), "SCD_DELAY_COUNT_HW (?)", "addName duplicate: clean name still returned");
+  eq(fn.name(), "SCD_DELAY_COUNT_HW (?) [3503 | 2-2 | 00000010b]", "addName duplicate: never added twice");
+
+  fn = fakeFn(null, "INBAND_RINGING");
+  eq(nadd(fn, "300B", 8, 9, "11111111b"), "INBAND_RINGING", "addName multi byte: clean name");
+  eq(fn.name(), "INBAND_RINGING [300B | 8-9 | 11111111b]", "addName multi byte: name with tag");
+
+  fn = fakeFn(null, "OLD_NAME [3503 | 3-3 | 00000010b]");
+  eq(nadd(fn, "3503", 2, 2, "00000010b"), "OLD_NAME", "addName stale tag: stripped from the clean name");
+  eq(fn.name(), "OLD_NAME [3503 | 2-2 | 00000010b]", "addName stale tag: refreshed, not stacked");
+
+  fn = fakeFn(null, "X [ 3503|2-2|00000010b ]");
+  eq(nadd(fn, "3503", 2, 2, "00000010b"), "X", "addName spaced tag: recognized and normalized");
+  eq(fn.name(), "X [3503 | 2-2 | 00000010b]", "addName spaced tag: one normal tag");
+
+  fn = fakeFn(null, null);
+  eq(nadd(fn, "3503", 2, 2, "00000010b"), "", "addName empty name: clean name empty");
+  eq(fn.name(), "[3503 | 2-2 | 00000010b]", "addName empty name: no leading space");
+
   // the original agent dump / matching logic stays untouched
-  ok(agentSrc.indexOf("if (SHOW_STORAGE_INFO) addStorageInfo(fn, addr, start, end, maskStr);") > 0, "agent: call site");
-  const callAt = agentSrc.indexOf("if (SHOW_STORAGE_INFO) addStorageInfo(fn, addr, start, end, maskStr);");
-  const dumpAt = agentSrc.indexOf("dumpSb.append('    <Function name=\"' + xmlEscape(fn.getName())");
+  ok(agentSrc.indexOf("addStorageInfo(fn, addr, start, end, maskStr);") > 0, "agent: comment tag call site");
+  ok(agentSrc.indexOf("cleanFnName = addStorageNameTag(fn, addr, start, end, maskStr);") > 0, "agent: name tag call site");
+  const callAt = agentSrc.indexOf("cleanFnName = addStorageNameTag(fn, addr, start, end, maskStr);");
+  const dumpAt = agentSrc.indexOf("xmlEscape(cleanFnName)");
   ok(callAt > 0 && dumpAt > callAt, "agent: tag added before the dump <Function> line");
+  ok(agentSrc.indexOf("<Function name=\"' + xmlEscape(cleanFnName)") > 0, "agent: dump <Function> uses the clean name");
+  ok(agentSrc.indexOf("xmlEscape(fn.getName())") < 0, "agent: no dump of the tagged fn.getName()");
+  // every fn.getName() comparison runs before the tag is added
+  const lastCmpAt = agentSrc.lastIndexOf("isPlaceholder(fn.getName())");
+  ok(lastCmpAt > 0 && lastCmpAt < callAt, "agent: name comparisons end before the name tag is added");
   ok(agentSrc.indexOf("var uKey = start + \"|\" + end + \"|\" + normMask(maskStr);") > 0, "agent: uKey matching untouched");
   ok(agentSrc.indexOf("System.getProperty(\"ocm.showStorageInfo\", \"1\")") > 0, "agent: ocm.showStorageInfo property");
 
@@ -163,13 +199,26 @@ if (typeof factory !== "function") {
 
   // Storage Info tag stripping (the exact tag agent.js appends)
   const agentTag = "[group=3000, start=2, end=2, mask=00000010b]";
+  const nameTag = "[3503 | 2-2 | 00000010b]";
   eq(T.stripStorageTag("BMW note | " + agentTag), "BMW note", "stripStorageTag: after note");
   eq(T.stripStorageTag(agentTag), "", "stripStorageTag: tag only");
   eq(T.stripStorageTag("plain note"), "plain note", "stripStorageTag: plain note kept");
   eq(T.stripStorageTag(null), "", "stripStorageTag: null");
+  // v2.1.1 name tag (E-Sys 25.10.03 FDL tree shows fn.getName() only)
+  eq(T.stripStorageTag("SCD_DELAY_COUNT_HW (?) " + nameTag), "SCD_DELAY_COUNT_HW (?)", "stripStorageTag: name tag");
+  eq(T.stripStorageTag("INBAND_RINGING [300B | 8-9 | 11111111b]"), "INBAND_RINGING", "stripStorageTag: multi byte name tag");
+  eq(T.stripStorageTag("NAME " + nameTag + " | BMW note"), "NAME | BMW note",
+     "stripStorageTag: name tag with a following comment");
+  eq(T.stripStorageTag(nameTag), "", "stripStorageTag: name tag only");
+  eq(T.stripStorageTag("wert_01 [default]"), "wert_01 [default]", "stripStorageTag: other brackets kept");
 
   // comment = name + description
   eq(T.xmlComment("INBAND_RINGING", "BMW note | " + agentTag), "INBAND_RINGING - BMW note", "xmlComment: name - desc, tag removed");
+  eq(T.xmlComment("SCD_DELAY_COUNT_HW (?) " + nameTag, agentTag), "SCD_DELAY_COUNT_HW (?)",
+     "xmlComment: name tag stripped and comment was only the comment tag");
+  eq(T.xmlComment("SCD_DELAY_COUNT_HW (?) " + nameTag, "BMW note | " + agentTag), "SCD_DELAY_COUNT_HW (?) - BMW note",
+     "xmlComment: tagged name + note, both tags removed");
+  eq(T.xmlComment("AMBIENTE_RGB " + nameTag, null), "AMBIENTE_RGB", "xmlComment: tagged name only");
   eq(T.xmlComment("NAME", "NAME"), "NAME", "xmlComment: same name and comment");
   eq(T.xmlComment("NAME", null), "NAME", "xmlComment: name only");
   eq(T.xmlComment("", "desc"), "desc", "xmlComment: desc only");
@@ -206,8 +255,8 @@ if (typeof factory !== "function") {
   eq(T.functionXml({ start: 0, end: 0, mask: "00000011b", comment: "x", value: "Ein" }),
      '<function start="0" end="0" mask="00000011b" comment="x">Ein</function>', "functionXml: value name");
 
-  // selected function from the FDL editor tree
-  const fobj = fnObj({ name: "AMBIENTE_RGB", comment: "BMW note | " + agentTag, start: 2, end: 2, mask: "00000010b",
+  // selected function from the FDL editor tree (v2.1.1: the tree name itself carries the tag)
+  const fobj = fnObj({ name: "AMBIENTE_RGB " + nameTag, comment: "BMW note | " + agentTag, start: 2, end: 2, mask: "00000010b",
                        cur: "01", cps: [["00", "wert_01 nicht_aktiv"], ["01", "wert_02 aktiv"]] });
   const groupObj = { getAddress: () => "3000", getName: () => "Ambient" };
   const cafObj = { getAddress: undefined };

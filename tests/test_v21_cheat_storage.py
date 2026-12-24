@@ -70,10 +70,21 @@ class JavascriptChecks(unittest.TestCase):
         self.assertIn('var SHOW_STORAGE_INFO = String(System.getProperty("ocm.showStorageInfo", "1")) !== "0";', src)
         self.assertIn("function storageInfoTag(addr, start, end, maskStr)", src)
         self.assertIn('return "[group=" + addr + ", start=" + start + ", end=" + end + ", mask=" + maskStr + "]";', src)
-        self.assertIn("if (SHOW_STORAGE_INFO) addStorageInfo(fn, addr, start, end, maskStr);", src)
+        self.assertIn("addStorageInfo(fn, addr, start, end, maskStr);", src)
         self.assertIn('fn.setComment(cur ? cur + " | " + tag : tag);', src)
         # duplicate guard: whitespace-insensitive search before appending
         self.assertIn('if (cur.replace(/\\s+/g, "").indexOf(tag.replace(/\\s+/g, "")) >= 0) return false;', src)
+        # v2.1.1: Storage Info tag in the FDL editor tree function name (fn.setName)
+        self.assertIn("function storageNameTag(addr, start, end, maskStr)", src)
+        self.assertIn('return " [" + addr + " | " + start + "-" + end + " | " + maskStr + "]";', src)
+        self.assertIn("function addStorageNameTag(fn, addr, start, end, maskStr)", src)
+        self.assertIn("cleanFnName = addStorageNameTag(fn, addr, start, end, maskStr);", src)
+        self.assertIn("fn.setName(clean ? clean + tag : tag.substring(1));", src)
+        # the dump writes the name before the tag; fn.getName() comparisons all run before the tag is added
+        self.assertIn("<Function name=\"' + xmlEscape(cleanFnName)", src)
+        self.assertNotIn("xmlEscape(fn.getName())", src)
+        self.assertLess(src.rindex("isPlaceholder(fn.getName())"),
+                        src.index("cleanFnName = addStorageNameTag(fn, addr, start, end, maskStr);"))
 
     def test_cheatsheet_script_pieces(self):
         src = _src("esys/cheatsheet.js")
@@ -165,7 +176,7 @@ class SettingsUi(unittest.TestCase):
                        'ui.ToggleSwitch(ck_right, self.storage_info_var',
                        'self._advanced_toggled("show_storage_info")',
                        'self.adv_toggles["show_storage_info"] = ck_toggle',
-                       "Show [group=3000, start=2, end=2, mask=00000010b] in FDL editor comments."):
+                       "Show [3503 | 2-2 | 00000010b] in FDL editor tree function names."):
             self.assertIn(needle, body, needle)
         src = _src()
         self.assertIn('self.cfg["show_storage_info"] = self.storage_info_var.get()', _method_source("save"))
@@ -173,19 +184,20 @@ class SettingsUi(unittest.TestCase):
         tog = _method_source("_advanced_toggled")
         self.assertIn("self.cfg[key] = bool(self.adv_vars[key].get())", tog)
         self.assertIn("config.save(self.cfg)", tog)
-        self.assertIn('self.tr("Modern v2.1")', src)
+        self.assertIn('self.tr("Modern v2.1.1")', src)
+        self.assertNotIn('self.tr("Modern v2.1")', src)
 
     def test_korean_strings(self):
         ko = ui_language.korean
-        self.assertEqual(ko("Modern v2.1"), "모던 v2.1")
+        self.assertEqual(ko("Modern v2.1.1"), "모던 v2.1.1")
         self.assertEqual(ko("Cheat key storage info (start / end / mask)"),
                          "치트키용 Storage Info 표시 (start / end / mask)")
-        self.assertEqual(ko("Show [group=3000, start=2, end=2, mask=00000010b] in FDL editor comments. "
+        self.assertEqual(ko("Show [3503 | 2-2 | 00000010b] in FDL editor tree function names. "
                             "Applies after E-Sys restarts."),
-                         "FDL 에디터 코멘트에 [group=3000, start=2, end=2, mask=00000010b]를 표시합니다. "
+                         "FDL 에디터 트리 함수 이름에 [3503 | 2-2 | 00000010b] 형태로 표시합니다. "
                          "E-Sys를 다시 시작하면 적용됩니다.")
         self.assertEqual(ko("OpenLauncher v3.0.1.2 - Open CAFD Map"),
-                         "OpenLauncher v3.0.1.2 - Open CAFD Map (한글판 모던 에디션 v2.1)")
+                         "OpenLauncher v3.0.1.2 - Open CAFD Map (한글판 모던 에디션 v2.1.1)")
 
     def test_windows_launcher_bat_stays_ascii_crlf(self):
         raw = open(os.path.join(ROOT, "OpenLauncher.bat"), "rb").read()
@@ -194,8 +206,9 @@ class SettingsUi(unittest.TestCase):
 
     def test_guide_mentions_v21(self):
         guide = open(os.path.join(ROOT, "사용법_읽어주세요.txt"), encoding="utf-8").read()
-        for needle in ("모던 에디션 v2.1", "show_storage_info", "치트키 Storage Info", "XML 복사", "그룹 포함 복사",
-                       "v2.1에서 추가/수정한 파일"):
+        for needle in ("모던 에디션 v2.1.1", "show_storage_info", "치트키 Storage Info", "XML 복사", "그룹 포함 복사",
+                       "v2.1에서 추가/수정한 파일", "v2.1.1에서 추가/수정한 파일",
+                       "[3503 | 2-2 | 00000010b]", "[300B | 8-9 | 11111111b]", "E-Sys 25.10.03"):
             self.assertIn(needle, guide, needle)
         raw = open(os.path.join(ROOT, "사용법_읽어주세요.txt"), "rb").read()
         self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))

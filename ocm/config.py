@@ -34,6 +34,7 @@ DEFAULTS = {
     "close_on_launch": False,      # Settings > Advanced: close OpenLauncher after E-Sys started successfully
     "esys_memory_mb": 0,           # System > E-Sys memory: -Xmx for E-Sys; 0 = E-Sys's own default
     "show_storage_info": True,     # modern v2.1: FDL editor comments get [group=.., start=.., end=.., mask=..] for cheat keys
+                                   # (v2.1.1: the FDL tree function name also gets [group | start-end | mask])
     "cheat_sheets_dir": "",      # optional: folder of FDL cheat-sheet XMLs to import (kept local, never committed)
     "ista_db": "",               # optional: decrypted ISTA DiagDocDb sqlite (SA option titles in labels)
     "bimmercode_backups_dir": "",  # optional: folder with BimmerCode .cod / .dat backups for the backup editor
@@ -64,7 +65,8 @@ def esys_memory_mb(cfg):
 
 
 def show_storage_info(cfg):
-    """True when Settings > Cheat key storage info says FDL editor comments carry start / end / mask (v2.1)."""
+    """True when Settings > Cheat key storage info says FDL editor comments and tree names carry start / end / mask
+    (v2.1; the function name tag joined in v2.1.1)."""
     val = (cfg or {}).get("show_storage_info", DEFAULTS["show_storage_info"])
     if isinstance(val, str):
         return val.strip().lower() not in ("0", "false", "no", "off", "")

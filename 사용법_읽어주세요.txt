@@ -1,8 +1,8 @@
-OpenLauncher 한글판 - 모던 에디션 v2.1 (치트키 Storage Info · XML 복사)  (v3.0.1.2 / 2026-12-24)
+OpenLauncher 한글판 - 모던 에디션 v2.1.1 (치트키 Storage Info · XML 복사)  (v3.0.1.2 / 2026-12-24)
 ==========================================================================
 
 이 폴더는 BMW E-Sys용 무료 오픈소스 도구 OpenLauncher(Open CAFD Map, shamair28/OpenCAFDMap)를
-한국어로 옮기고 다크 네이비 모던 UI와 편의 기능을 더한 비공식 한글판 "모던 에디션 v2.1"입니다.
+한국어로 옮기고 다크 네이비 모던 UI와 편의 기능을 더한 비공식 한글판 "모던 에디션 v2.1.1"입니다.
 코드는 MIT 라이선스 그대로이며 LICENSE와 원작자 고지를 유지했습니다.
 BMW와는 관련이 없고, 코딩은 사용자 본인 책임입니다.
 
@@ -101,12 +101,17 @@ Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 �
 4) 차대 조회 (CHASSIS LOOKUP) 카드:
    - 차대 코드(예: G30)를 고르면 바로 아래 상자에 E-Sys 연결 대상(예: S15A)과 메인 시리즈(예: G030)를
      즉시 보여 줍니다. (기본값은 현재 메인 시리즈에 맞는 섀시를 먼저 고릅니다 - G030이면 G30.)
-5) 치트키 Storage Info (CHEAT KEYS) 카드 - 둥근 토글 스위치 1개 (v2.1 신규):
+5) 치트키 Storage Info (CHEAT KEYS) 카드 - 둥근 토글 스위치 1개 (v2.1 신규, v2.1.1에서 트리 이름 표시 추가):
    - 치트키용 Storage Info 표시 (start / end / mask) (show_storage_info, 기본 켜짐)
-     * 켜면 E-Sys FDL 편집기 함수 코멘트 끝에 [group=3000, start=2, end=2, mask=00000010b] 형식의
-       Storage Info를 덧붙입니다. 기존 코멘트(정의 파일 설명·주의 문구)는 그대로 보존됩니다.
+     * 켜면 E-Sys FDL 편집기 트리의 함수 이름 끝에 [3503 | 2-2 | 00000010b] 형식(그룹ID | start-end | mask)의
+       Storage Info를 덧붙입니다. 예: SCD_DELAY_COUNT_HW (?) -> SCD_DELAY_COUNT_HW (?) [3503 | 2-2 | 00000010b]
+       멀티바이트 함수: INBAND_RINGING -> INBAND_RINGING [300B | 8-9 | 11111111b]
+       (E-Sys 25.10.03 FDL Editor 트리는 함수 코멘트를 화면에 그리지 않고 함수 이름만 보여 주기 때문입니다.)
+     * 함수 코멘트 끝에도 지금처럼 [group=3000, start=2, end=2, mask=00000010b] 형식을 덧붙입니다.
+       기존 코멘트(정의 파일 설명·주의 문구)는 그대로 보존되고, 이미 붙은 태그는 두 번 붙지 않습니다.
      * 저장 즉시 config.json에 기록되고, 다음 E-Sys 시작부터 적용됩니다.
-     * 끄면 코멘트에 Storage Info를 붙이지 않습니다(기본 이름·설명만).
+     * 끄면 이름·코멘트에 Storage Info를 붙이지 않습니다(기본 이름·설명만).
+     * [XML 복사] / [그룹 포함 복사]로 복사되는 comment에는 이름 태그가 들어가지 않습니다(원래 이름만).
 6) 고급 (ADVANCED) 카드 - 둥근 토글 스위치 4개 + 자동 저장 표시:
    - 모든 CAFD 버전 내보내기 (export_all_versions, 기본 꺼짐)
    - 그대로 시도 (미검증 E-Sys) (try_untested_esys, 기본 꺼짐)
@@ -165,16 +170,27 @@ Windows에서는 별도 프로그램 설치 없이 기본 PowerShell/CIM으로 �
 - OpenLauncher 창, BimmerCode 백업 편집기, E-Sys 안의 OpenLauncher 섹션(NCD 비교/치트시트/FA 도우미/DTC)의
   제목·버튼·탭·툴팁·상태 메시지·다이얼로그·안내 문구를 한국어로 옮겼습니다. 모든 한글 텍스트는
   맑은 고딕(Malgun Gothic)을 우선 사용합니다.
-- v2.1에서 추가/수정한 파일 (v2 대비):
+- v2.1.1에서 추가/수정한 파일 (v2.1 대비, 긴급 패치):
+  * esys/agent.js      - -Docm.showStorageInfo가 켜지면 FDL 편집기 트리에 바로 보이는 함수 이름 끝에도
+                         [그룹ID | start-end | mask] 태그 추가(예: [3503 | 2-2 | 00000010b]). 이름에 이미 같은
+                         태그가 있으면 중복으로 붙이지 않음. 적용 덤프(XML)의 Function name은 태그 없는 원래 이름.
+                         uKey·매칭·값 라벨링 로직은 그대로
+  * esys/cheatsheet.js - XML 복사/그룹 포함 복사 시 함수 이름·코멘트의 Storage Info 태그(새 이름 태그 포함) 제거,
+                         치트시트 목록의 함수 이름 표시에서도 태그 제거
+  * openlauncher.py    - 사이드바 모던 v2.1.1 표기, CHEAT KEYS 카드 설명 문구 갱신
+  * ocm/ui_language.py - 창 제목 접미사 (한글판 모던 에디션 v2.1.1), 새 설명 문구 한국어 번역
+  * tests/v21_js_check.js, tests/test_v21_cheat_storage.py - 이름 태그·태그 제거·v2.1.1 문구 검사 추가
+- v2.1에서 추가/수정한 파일 (v2 대비, v2.1.1에도 그대로 포함):
   * esys/agent.js      - -Docm.showStorageInfo가 켜지면 함수 코멘트에 [group=.., start=.., end=.., mask=..] 추가
-                         (기존 코멘트 보존, 같은 태그 중복 방지). 덤프·매칭 로직은 그대로
+                         (기존 코멘트 보존, 같은 태그 중복 방지). 덤프·매칭 로직은 그대로 (v2.1.1에서 이름 태그 추가)
   * esys/cheatsheet.js - [XML 복사] / [그룹 포함 복사] 버튼, XML 조각 생성·클립보드 복사
-  * openlauncher.py    - 설정 탭 CHEAT KEYS 카드(치트키용 Storage Info 토글), 사이드바 모던 v2.1 표기
+  * openlauncher.py    - 설정 탭 CHEAT KEYS 카드(치트키용 Storage Info 토글), 사이드바 모던 v2.1.1 표기
   * ocm/config.py      - show_storage_info 기본값(true)과 도우미
   * ocm/esys.py        - E-Sys 실행 시 -Docm.showStorageInfo=1/0 전달
-  * ocm/ui_language.py - v2.1 새 문구 한국어 번역, 창 제목에 모던 에디션 v2.1 표기
+  * ocm/ui_language.py - v2.1 새 문구 한국어 번역, 창 제목에 모던 에디션 v2.1.1 표기
   * config.example.json - show_storage_info 추가
   * tests/test_v21_cheat_storage.py - (신규) Storage Info 태그·중복 방지, XML 이스케이프·조립, 클립보드 복사 테스트
+  * tests/v21_js_check.js - (신규) agent.js Storage Info 태그·cheatsheet.js XML 조각 Node 검사
 - v2에서 추가/수정한 파일 (v1 모던 에디션 대비, v2.1에도 그대로 포함):
   * ocm/system_info.py  - (신규) PC OS/CPU/메모리/저장 장치/네트워크 조회 + ENET 169.254.x.x 판별
                           + E-Sys 메모리(-Xmx) 권장/최대/검증 도우미 (Windows PowerShell/CIM + Linux 폴백)

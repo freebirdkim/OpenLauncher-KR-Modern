@@ -153,7 +153,7 @@ class OpenLauncher(tk.Tk):
         ttk.Button(foot, text=self.tr("◐\nTheme"), style="SlimNav.TButton", command=self.cycle_theme).pack(fill="x")
         ttk.Label(foot, text=self.tr(VERSION or "source checkout"), style="SideMuted.TLabel",
                   anchor="center").pack(fill="x", pady=(6, 0))
-        ttk.Label(foot, text=self.tr("Modern v2.1"), style="SideMuted.TLabel",
+        ttk.Label(foot, text=self.tr("Modern v2.1.1"), style="SideMuted.TLabel",
                   anchor="center").pack(fill="x")
         tk.Frame(self, bg=C["border"], width=1).pack(side="left", fill="y")
 
@@ -572,7 +572,7 @@ class OpenLauncher(tk.Tk):
         ttk.Label(ck_left, text="CHEAT KEYS", style="Eyebrow.TLabel").pack(anchor="w")
         ttk.Label(ck_left, text=self.tr("Cheat key storage info (start / end / mask)"),
                   style="CardH.TLabel").pack(anchor="w", pady=(2, 4))
-        ttk.Label(ck_left, text=self.tr("Show [group=3000, start=2, end=2, mask=00000010b] in FDL editor comments. "
+        ttk.Label(ck_left, text=self.tr("Show [3503 | 2-2 | 00000010b] in FDL editor tree function names. "
                                         "Applies after E-Sys restarts."),
                   style="CardMuted.TLabel", wraplength=620, justify="left").pack(anchor="w")
         ck_right = ttk.Frame(ck, style="Card.TFrame")

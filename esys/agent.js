@@ -20,6 +20,8 @@
   var SERIES = String(System.getProperty("ocm.series") || "G020");
   // modern v2.1: -Docm.showStorageInfo=1 (default on) appends [group=3000, start=2, end=2, mask=00000010b] to
   // each function's comment, so the cheat-sheet XML for a parameter can be copied straight from the FDL editor.
+  // modern v2.1.1: also appends a short [3000 | 2-2 | 00000010b] tag to the function name, because E-Sys 25.10.03
+  // FDL Editor trees show only fn.getName() and never draw comments.
   var SHOW_STORAGE_INFO = String(System.getProperty("ocm.showStorageInfo", "1")) !== "0";
   // optional: -Docm.dumps=<folder> writes what was applied per CAFD (for debugging definitions)
   var DUMP_DIR = System.getProperty("ocm.dumps") ? String(System.getProperty("ocm.dumps")) : null;
@@ -497,6 +499,20 @@
     fn.setComment(cur ? cur + " | " + tag : tag);
     return true;
   }
+  // Short Storage Info tag for the function name shown in the FDL Editor tree: " [3503 | 2-2 | 00000010b]".
+  function storageNameTag(addr, start, end, maskStr) {
+    return " [" + addr + " | " + start + "-" + end + " | " + maskStr + "]";
+  }
+  // Append the name tag once to fn.setName(...). An existing name tag at the end is dropped first, so the tag is
+  // never added twice (same numbers, any spacing, e.g. after an agent hot reload) and a stale one is refreshed.
+  // Returns the function name without the tag, for the XML dump.
+  function addStorageNameTag(fn, addr, start, end, maskStr) {
+    var cur = fn.getName() ? String(fn.getName()) : "";
+    var clean = cur.replace(/\s*\[\s*[0-9A-Fa-f]{1,8}\s*\|\s*\d+\s*-\s*\d+\s*\|\s*[01]+b\s*\]\s*$/g, "");
+    var tag = storageNameTag(addr, start, end, maskStr);
+    fn.setName(clean ? clean + tag : tag.substring(1));
+    return clean;
+  }
   // </storage-info>
 
   function applyAndDumpCaf(caf) {
@@ -700,11 +716,16 @@
             }
           }
 
-          if (SHOW_STORAGE_INFO) addStorageInfo(fn, addr, start, end, maskStr);
+          // Storage Info goes into the comment and the tree-visible name; every name comparison above is done.
+          var cleanFnName = String(fn.getName() || "");
+          if (SHOW_STORAGE_INFO) {
+            addStorageInfo(fn, addr, start, end, maskStr);
+            cleanFnName = addStorageNameTag(fn, addr, start, end, maskStr);
+          }
 
           var defHex = extractTValueHex(fn.getDefVal());
           var fnIdHex = padHex(java.lang.Integer.toHexString(fnCounter++), 16);
-          dumpSb.append('    <Function name="' + xmlEscape(fn.getName()) + '" id="' + fnIdHex + '" start="' + start + '" end="' + end + '" mask="' + xmlEscape(maskStr) + '" comment="' + xmlEscape(fn.getComment() || "") + '">\r\n');
+          dumpSb.append('    <Function name="' + xmlEscape(cleanFnName) + '" id="' + fnIdHex + '" start="' + start + '" end="' + end + '" mask="' + xmlEscape(maskStr) + '" comment="' + xmlEscape(fn.getComment() || "") + '">\r\n');
           if (defHex) {
             dumpSb.append('      <Default>' + defHex + '</Default>\r\n');
           }

@@ -209,7 +209,7 @@
     var hit = ix.fns[s.addr + "|" + s.start + "|" + s.end + "|" + s.mask];
     var r = { step: s, hit: hit, cp: null, status: "nofunc", fname: "", current: "", target: s.value };
     if (!hit) return r;
-    r.fname = String(hit.fn.getName() || "");
+    r.fname = stripStorageTag(hit.fn.getName());   // the FDL tree name carries the Storage Info tag (v2.1.1): keep the table clean
     var interp = hit.fn.getInterpretation();
     var curHex = interp ? tvalueHex(interp.getValues()) : "";
     r.current = showHex(curHex) + (interp && interp.getParamName() ? "  " + interp.getParamName() : "");
@@ -350,13 +350,16 @@
     return String(s === null || s === undefined ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  // agent.js (Storage Info) appends " | [group=3000, start=2, end=2, mask=00000010b]" to function comments: drop it
+  // agent.js (Storage Info) appends " | [group=3000, start=2, end=2, mask=00000010b]" to function comments and
+  // " [3503 | 2-2 | 00000010b]" to the function name shown in the FDL tree: drop both forms.
   function stripStorageTag(s) {
-    return String(s || "").replace(/\s*\|\s*\[group=[^\]]*\]/g, "").replace(/\[group=[^\]]*\]/g, "")
+    return String(s || "")
+      .replace(/\s*\|\s*\[\s*group\s*=[^\]]*\]/gi, "").replace(/\[\s*group\s*=[^\]]*\]/gi, "")
+      .replace(/\s*\[\s*[0-9A-Fa-f]{1,8}\s*\|\s*\d+\s*-\s*\d+\s*\|\s*[01]+b\s*\]/g, "")
       .replace(/\s*\|\s*$/g, "").trim();
   }
   function xmlComment(name, comment) {
-    name = String(name || "").trim();
+    name = stripStorageTag(name);
     comment = stripStorageTag(comment).replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
     if (!name) return comment;
     if (!comment || comment === name) return name;
